@@ -1,0 +1,45 @@
+<%- include('layout-head', { title: 'שיחות', page: 'calls' }) %>
+
+<h1 class="text-2xl font-bold text-gray-800 mb-6">📞 שיחות חירום</h1>
+
+<% if (calls.length === 0) { %>
+  <div class="bg-white rounded-lg shadow p-8 text-center text-gray-500">
+    <p class="text-lg">אין שיחות עדיין</p>
+  </div>
+<% } else { %>
+<div class="bg-white rounded-lg shadow overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-gray-50 text-gray-600">
+      <tr>
+        <th class="px-4 py-3 text-right">תאריך</th>
+        <th class="px-4 py-3 text-right">טלפון</th>
+        <th class="px-4 py-3 text-right">משך</th>
+        <th class="px-4 py-3 text-right">סוג תקלה</th>
+        <th class="px-4 py-3 text-right">סטטוס</th>
+        <th class="px-4 py-3 text-right">פעולות</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y">
+      <% calls.forEach(call => {
+        const note = notesMap[call.id] || {};
+        const status = note.status || 'new';
+        const malfunction = note.malfunction_type || '';
+        const created = call.createdAt ? new Date(call.createdAt).toLocaleString('he-IL') : '-';
+        const phone = call.customer?.number || call.phoneNumber?.number || '-';
+        const dur = call.duration ? Math.round(call.duration) + ' שניות' : '-';
+      %>
+      <tr class="hover:bg-gray-50">
+        <td class="px-4 py-3"><%= created %></td>
+        <td class="px-4 py-3 font-mono text-xs" dir="ltr"><%= phone %></td>
+        <td class="px-4 py-3"><%= dur %></td>
+        <td class="px-4 py-3"><%= malfunction %></td>
+        <td class="px-4 py-3"><span class="badge badge-<%= status %>"><%= status === 'new' ? 'חדש' : status === 'in_progress' ? 'בטיפול' : 'טופל' %></span></td>
+        <td class="px-4 py-3"><a href="/dashboard/call/<%= call.id %>" class="text-blue-600 hover:underline">צפייה</a></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+
+<%- include('layout-foot') %>
